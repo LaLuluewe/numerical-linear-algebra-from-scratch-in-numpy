@@ -202,3 +202,73 @@ def cholesky_factor(A):
             
     return L
 
+# Step 6 - logdet_chol
+import numpy as np
+import math
+
+def back_substitution(U, y):
+    # TODO: solve U x = y for upper triangular U, bottom row first. y is (n,) or (n, k).
+    
+    U = np.asarray(U)
+    y = np.asarray(y)
+
+    x = np.zeros_like(y, dtype=float)
+    
+    for i in range(len(U) - 1, -1,  -1):
+        x[i] = (y[i] - np.dot(U[i, i+1:], x[i+1:])) / U[i, i]
+
+    return x
+
+def cholesky_factor(A):
+    """
+    TODO: fill L one column at a time.
+    RaiseValueError when a pivot is not
+    strictly positive.
+    """
+    n = len(A)
+    
+    L = np.zeros((n, n))
+    
+    for i in range(n):
+        diff =A[i, i] - (L[i, :i] @ L[i, :i])
+        
+        if diff <= 0: raise ValueError
+        
+        L[i, i] = math.sqrt(diff)
+        
+        for j in range(i + 1, n):
+            L[j, i] = (A[j, i] - L[j, :i] @ L[i, :i]) / L[i, i]
+            
+    return L
+
+def forward_substitution(L, b):
+    # TODO: solve L y = b for lower triangular L, top row first. b is (n,) or (n, k).
+    L = np.asarray(L)
+    b = np.asarray(b)
+    
+    y = np.zeros_like(b, dtype=float)
+
+    for i in range(len(L)):
+        y[i] = (b[i] - np.dot(L[i, :i], y[:i])) / L[i, i]
+
+    return y
+
+def logdet_chol(A):
+    resulting_return = cholesky_factor(A)
+    one_dimensional_diagonal = np.diag(resulting_return)
+    
+    logarithmicing = np.log(one_dimensional_diagonal)
+    summing_it = np.sum(logarithmicing).item()
+    
+    summing_it = summing_it * 2
+
+    return summing_it
+
+def solve_chol(A, b):
+    L = cholesky_factor(A)
+    y = forward_substitution(L , b)
+    
+    solving_L_T_x = back_substitution(L.T, y)
+    
+    return solving_L_T_x
+
