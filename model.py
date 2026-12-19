@@ -36,3 +36,37 @@ def back_substitution(U, y):
 
     return x
 
+# Step 2 - lu_no_pivot
+import numpy as np
+import math
+
+def modified_gaussian_elimination(matrix: list[list[float]]) -> tuple[float, float]:
+    
+    
+    M = np.array(matrix, dtype=float)
+    
+    n = len(M)
+    U = np.copy(M)
+    L = np.eye(n)
+    
+    
+    for k in range(n - 1):		
+        if U[k, k] == 0:
+            raise ValueError
+            
+        for i in range(k + 1, n):
+            # factor
+            factor = U[i, k] / U[k, k]
+            L[i, k] = factor
+            # clean row i
+            U[i] = U[i] - factor * U[k]			
+        
+    return (L, U)
+
+def lu_no_pivot(A):
+    # TODO: Gaussian elimination without row exchanges. Return (L, U) with unit-diagonal L.
+    #       Raise ValueError on a zero pivot that you would have to divide by.
+    result = modified_gaussian_elimination(A)
+    
+    return result
+
