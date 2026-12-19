@@ -70,3 +70,34 @@ def lu_no_pivot(A):
     
     return result
 
+# Step 3 - lu_partial_pivot
+import numpy as np
+
+def lu_partial_pivot(A):
+    # TODO: at each column swap the largest remaining entry into the pivot position,
+    #       keep P and the finished part of L in step with the swap, then eliminate.
+    #       Return (P, L, U) with P @ A == L @ U.
+    n = len(A)
+    U = np.array(A, dtype=float)
+    L = np.eye(n)
+    P = np.eye(n)
+
+    for k in range(n):
+        p = np.argmax(np.abs(U[k:, k])) + k
+
+        U[[k, p]] = U[[p, k]]
+        P[[k, p]] = P[[p, k]]
+        L[[k, p], 0:k] = L[[p, k], 0:k]
+
+        if U[k, k] == 0:
+            continue
+
+        for i in range(k + 1, n):
+            # factor
+            factor = U[i, k] / U[k, k]
+            L[i, k] = factor
+            # clean row i
+            U[i] = U[i] - factor * U[k]
+
+    return (P, L, U)
+
