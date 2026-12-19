@@ -176,3 +176,29 @@ def solve_lu(A, b):
     
     return Ux
 
+# Step 5 - cholesky_factor
+import numpy as np
+import math
+
+def cholesky_factor(A):
+    """
+    TODO: fill L one column at a time.
+    RaiseValueError when a pivot is not
+    strictly positive.
+    """
+    n = len(A)
+    
+    L = np.zeros((n, n))
+    
+    for i in range(n):
+        diff =A[i, i] - (L[i, :i] @ L[i, :i])
+        
+        if diff <= 0: raise ValueError
+        
+        L[i, i] = math.sqrt(diff)
+        
+        for j in range(i + 1, n):
+            L[j, i] = (A[j, i] - L[j, :i] @ L[i, :i]) / L[i, i]
+            
+    return L
+
