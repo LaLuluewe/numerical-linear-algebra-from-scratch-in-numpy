@@ -101,3 +101,78 @@ def lu_partial_pivot(A):
 
     return (P, L, U)
 
+# Step 4 - solve_lu
+import numpy as np
+
+def back_substitution(U, y):
+    # TODO: solve U x = y for upper triangular U, bottom row first. y is (n,) or (n, k).
+    
+    U = np.asarray(U)
+    y = np.asarray(y)
+
+    x = np.zeros_like(y, dtype=float)
+    
+    for i in range(len(U) - 1, -1,  -1):
+        x[i] = (y[i] - np.dot(U[i, i+1:], x[i+1:])) / U[i, i]
+
+    return x
+
+    
+def forward_substitution(L, b):
+    # TODO: solve L y = b for lower triangular L, top row first. b is (n,) or (n, k).
+    L = np.asarray(L)
+    b = np.asarray(b)
+    
+    y = np.zeros_like(b, dtype=float)
+
+    for i in range(len(L)):
+        y[i] = (b[i] - np.dot(L[i, :i], y[:i])) / L[i, i]
+
+    return y
+    
+def lu_partial_pivot(A):
+    # TODO: at each column swap the largest remaining entry into the pivot position,
+    #       keep P and the finished part of L in step with the swap, then eliminate.
+    #       Return (P, L, U) with P @ A == L @ U.
+    n = len(A)
+    U = np.array(A, dtype=float)
+    L = np.eye(n)
+    P = np.eye(n)
+
+    for k in range(n):
+        p = np.argmax(np.abs(U[k:, k])) + k
+
+        U[[k, p]] = U[[p, k]]
+        P[[k, p]] = P[[p, k]]
+        L[[k, p], 0:k] = L[[p, k], 0:k]
+
+        if U[k, k] == 0:
+            continue
+
+        for i in range(k + 1, n):
+            # factor
+            factor = U[i, k] / U[k, k]
+            L[i, k] = factor
+            # clean row i
+            U[i] = U[i] - factor * U[k]
+
+    return (P, L, U)
+
+
+def solve_lu(A, b):
+    # TODO: factor with lu_partial_pivot, raise ValueError if U has a zero on its diagonal,
+    #       then solve L y = P b and U x = y.
+    P, L, U = lu_partial_pivot(A)
+    diag_entry = np.diag(U)
+
+    m = P @ b
+    Ly = forward_substitution(L, m)
+    
+    
+    if np.any(diag_entry == 0):
+        raise ValueError
+    
+    Ux = back_substitution(U, Ly)
+    
+    return Ux
+
