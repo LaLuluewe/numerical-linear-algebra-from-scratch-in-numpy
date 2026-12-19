@@ -272,3 +272,43 @@ def solve_chol(A, b):
     
     return solving_L_T_x
 
+# Step 7 - mvn_sample
+import numpy as np
+
+def cholesky_factor(A):
+    """
+    TODO: fill L one column at a time.
+    RaiseValueError when a pivot is not
+    strictly positive.
+    """
+    n = len(A)
+    
+    L = np.zeros((n, n))
+    
+    for i in range(n):
+        diff =A[i, i] - (L[i, :i] @ L[i, :i])
+        
+        if diff <= 0: raise ValueError
+        
+        L[i, i] = math.sqrt(diff)
+        
+        for j in range(i + 1, n):
+            L[j, i] = (A[j, i] - L[j, :i] @ L[i, :i]) / L[i, i]
+            
+    return L
+
+
+
+def mvn_sample(mu, Sigma, n, rng):
+    # TODO: factor Sigma = L L^T, draw (n, d) standard normals from rng and apply y = L x + mu (eq 7.209).
+    
+    factoring_sigma = cholesky_factor(Sigma)
+    d = mu.shape[0]
+    x = rng.standard_normal((n, d))
+    
+    dot_product = factoring_sigma @ x.T 
+    dot_product = dot_product.T 
+    dot_product += mu
+    
+    return dot_product
+
