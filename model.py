@@ -312,3 +312,34 @@ def mvn_sample(mu, Sigma, n, rng):
     
     return dot_product
 
+# Step 8 - gram_schmidt_qr
+import numpy as np
+
+def gram_schmidt_qr(A, modified=False):
+    # TODO: orthogonalize the columns in order. modified=False takes each coefficient from the
+    #       original column, modified=True from the running residual. Return (Q, R).
+    m, n = A.shape
+    
+    Q = np.zeros((m, n))
+    R = np.zeros((n, n))
+    
+    for j in range(n):
+        v = A[:, j].copy()
+        
+        for i in range(j):
+            r_ij = np.dot(Q[:, i], A[:, j] if not modified else v)
+            
+            v = v - r_ij * Q[:, i]
+        
+        
+            R[i, j] = r_ij	
+            
+        length_of_v = np.linalg.norm(v)
+        
+        q = v / length_of_v
+        
+        R[j, j] = length_of_v
+        Q[:, j] = q
+    
+    return Q, R
+
