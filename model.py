@@ -394,3 +394,22 @@ def householder_qr(A):
     
     return (Q, R)
 
+# Step 10 - lstsq_normal
+import numpy as np
+
+def solve_chol(A, b):
+    L = cholesky_factor(A)
+    y = forward_substitution(L , b)
+    
+    solving_L_T_x = back_substitution(L.T, y)
+    
+    return solving_L_T_x
+
+
+
+def lstsq_normal(A, b):
+    computing_AT = A.T @ A
+    computing_ATB = A.T @ b
+    result = solve_chol(computing_AT, computing_ATB)
+    return result
+
