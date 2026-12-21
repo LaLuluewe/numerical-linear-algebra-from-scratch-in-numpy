@@ -413,3 +413,74 @@ def lstsq_normal(A, b):
     result = solve_chol(computing_AT, computing_ATB)
     return result
 
+# Step 11 - lstsq_qr
+import numpy as np
+
+def householder_qr(A):
+    # TODO: one reflection per column applied to the working copy of A, Q built by applying
+    #       the reflections to np.eye(m, n) in reverse, then make the diagonal of R non-negative.
+
+    m, n = A.shape
+    
+    R = A.copy().astype(float)
+    Q_reflections = []
+    
+    for k in range(n):
+        x = R[k:, k]
+        
+        # Calculating the norm of x
+        norm_of_x = np.linalg.norm(x)
+        
+        if norm_of_x == 0:
+            Q_reflections.append(np.zeros_like(x))
+            continue
+        
+        # create the householder vector v
+        v = x.copy()
+        
+        v[0] += (1.0 if x[0] >= 0 else -1.0) * norm_of_x
+
+        
+        R[k:, k:] -= 2 * np.outer(v, v @ R[k:, k:]) / np.dot(v, v)
+        
+        Q_reflections.append(v)
+        
+    Q = np.eye(m)
+    
+    for i in range(n - 1, -1, -1):
+        v = Q_reflections[i]
+        
+        if np.dot(v,v)!= 0:
+            Q[i:, :] -= 2 * np.outer(v, v @ Q[i:, :]) / np.dot(v, v)
+
+    Q = Q[:, :n]
+    
+    for j in range(n):
+        if R[j, j] < 0:
+            Q[:, j] = Q[:, j] * -1
+            R[j, j:] = R[j, j:] * -1
+            
+    R = R[:n, :]
+    
+    return (Q, R)
+
+def back_substitution(U, y):
+    # TODO: solve U x = y for upper triangular U, bottom row first. y is (n,) or (n, k).
+    
+    U = np.asarray(U)
+    y = np.asarray(y)
+
+    x = np.zeros_like(y, dtype=float)
+    
+    for i in range(len(U) - 1, -1,  -1):
+        x[i] = (y[i] - np.dot(U[i, i+1:], x[i+1:])) / U[i, i]
+
+    return x
+
+
+def lstsq_qr(A, b):
+    Q, R = householder_qr(A)
+    y = Q.T @ b
+    result = back_substitution(R, y)
+    return result
+
