@@ -484,3 +484,29 @@ def lstsq_qr(A, b):
     result = back_substitution(R, y)
     return result
 
+# Step 12 - power_method
+import numpy as np
+
+
+def power_method(A, v0, n_iter):
+    
+    A = np.array(A, dtype=float)
+    v0 = np.array(v0, dtype=float)
+    # TODO: normalize v0, repeat v <- A v / |A v| exactly n_iter times,
+    #       and return (Rayleigh quotient as a float, v).
+        
+    v = v0.copy()
+    norm = np.sqrt(np.sum(v**2))
+    v = v / norm
+    
+    for i in range(n_iter):
+        v = A @ v
+        norm = np.sqrt(np.sum(v**2))
+        v = v / norm
+        
+    u = v.copy()
+    lam = u.T @ A @ u
+    lam = float(lam)
+        
+    return (lam, u)
+
