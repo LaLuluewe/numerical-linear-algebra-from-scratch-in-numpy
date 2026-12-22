@@ -1129,3 +1129,28 @@ def rank_for_energy(s, frac):
     
     return K
 
+# Step 24 - partitioned_inverse
+import numpy as np
+
+
+def partitioned_inverse(M, k):
+    
+    E = M[:k, :k]
+    F = M[:k, k:]
+    G = M[k:, :k]
+    H = M[k:, k:]
+    
+    
+    S = E - F @ solve_lu(H, G)
+    S_1 = solve_lu(S, np.eye(S.shape[0]))
+    H_1 = solve_lu(H, np.eye(H.shape[0]))
+    
+    top_left = S_1
+    top_right = -S_1 @ F @ H_1
+    bottom_left = -H_1 @ G @ S_1
+    bottom_right = H_1 + H_1 @ G @ S_1 @ F @ H_1
+    
+    M_inv = np.block([[top_left, top_right], [bottom_left, bottom_right]])
+    
+    return (M_inv, S)
+
