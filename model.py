@@ -933,3 +933,78 @@ def rank_and_null_space(A, rcond=1e-12):
         
         return (rank, N)
 
+# Step 19 - condition_number
+import numpy as np
+
+def svd_jacobi(A, tol=1e-14, max_sweeps=40):
+    A = np.array(A, dtype=float)
+
+    if A.shape[0] < A.shape[1]:
+        U2, s2, Vt2 = svd_jacobi(A.T, tol, max_sweeps)
+        return (Vt2.T, s2, U2.T)
+
+    A_copy = A.copy()   
+    n = A.shape[1]
+    V = np.eye(n)       
+
+    for i in range(max_sweeps):
+        rotated = False
+
+        for p in range(n):
+            for q in range(p + 1, n):               # every pair of columns once
+                dot1 = A_copy[:, p] @ A_copy[:, p]  # length of p, squared
+                dot2 = A_copy[:, q] @ A_copy[:, q]  # length of q, squared
+                dot3 = A_copy[:, p] @ A_copy[:, q]  # how much they lean together
+
+                if abs(dot3) <= tol * np.sqrt(dot1 * dot2):
+                    continue                        # already at a right angle
+
+                theta = -0.5 * np.arctan2(2 * dot3, dot1 - dot2)
+                c = np.cos(theta)
+                s = np.sin(theta)
+
+                temp_p = A_copy[:, p].copy()        # save the old columns
+                temp_q = A_copy[:, q].copy()
+                A_copy[:, p] = c * temp_p - s * temp_q
+                A_copy[:, q] = s * temp_p + c * temp_q
+
+                v_p = V[:, p].copy()                # same remix on V
+                v_q = V[:, q].copy()
+                V[:, p] = c * v_p - s * v_q
+                V[:, q] = s * v_p + c * v_q
+
+                rotated = True
+
+        if not rotated:                             # a whole quiet sweep: done
+            break
+
+    lenght = np.linalg.norm(A_copy, axis=0)         # singular values, unsorted
+    U = np.zeros_like(A_copy)
+
+    for j in range(n):
+        if lenght[j] > 1e-15 * lenght.max():
+            U[:, j] = A_copy[:, j] / lenght[j]      # shrink to length 1
+        else:
+            lenght[j] = 0                           # dust counts as zero
+
+    idx = np.argsort(lenght)[::-1]                  # biggest first
+    s = lenght[idx]
+    U = U[:, idx]                                   # reorder to match
+    Vt = V[:, idx].T
+
+    return (U, s, Vt)
+
+
+
+def condition_number(A):
+    U, S, VT = svd_jacobi(A)
+    
+    sigma_max = S[0]
+    sigma_min = S[-1]
+    
+    if sigma_min == 0:
+        return float("inf")
+    else:
+        result = sigma_max / sigma_min
+        return float( result)
+
