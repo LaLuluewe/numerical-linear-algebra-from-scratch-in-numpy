@@ -510,3 +510,49 @@ def power_method(A, v0, n_iter):
         
     return (lam, u)
 
+# Step 13 - top_k_deflation
+import numpy as np
+
+def power_method(A, v0, n_iter):
+    
+    A = np.array(A, dtype=float)
+    v0 = np.array(v0, dtype=float)
+    # TODO: normalize v0, repeat v <- A v / |A v| exactly n_iter times,
+    #       and return (Rayleigh quotient as a float, v).
+        
+    v = v0.copy()
+    norm = np.sqrt(np.sum(v**2))
+    v = v / norm
+    
+    for i in range(n_iter):
+        v = A @ v
+        norm = np.sqrt(np.sum(v**2))
+        v = v / norm
+        
+    u = v.copy()
+    lam = u.T @ A @ u
+    lam = float(lam)
+        
+    return (lam, u)
+
+
+
+def top_k_deflation(A, k, n_iter, seed=0):
+    
+    rng = np.random.default_rng(seed)
+    A_copy = A.copy()
+    vals = []
+    vecs = []
+    
+    for i in range(k):
+        v0 = rng.standard_normal(A.shape[0])
+        lamba_var, u = power_method(A_copy, v0, n_iter)
+        A_copy = A_copy - (lamba_var * np.outer(u, u))
+        vals.append(lamba_var)
+        vecs.append(u)
+        
+    vecs = np.column_stack(vecs)
+    vals = np.array(vals)
+    
+    return (vals, vecs)
+
