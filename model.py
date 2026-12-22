@@ -1051,3 +1051,29 @@ def least_squares_study(degrees, n_points=50):
         
     return results
 
+# Step 21 - truncated_svd
+import numpy as np
+
+
+def book_image():
+    """A 200 x 320 grayscale photo in [0, 1], the size of the book's Figure 7.9 (scikit-learn's bundled china.jpg)."""
+    from sklearn.datasets import load_sample_image
+    im = load_sample_image("china.jpg").astype(float).mean(axis=2) / 255.0
+    H, W = im.shape[0] // 2 * 2, im.shape[1] // 2 * 2
+    small = 0.25 * (im[:H:2, :W:2] + im[1:H:2, :W:2] + im[:H:2, 1:W:2] + im[1:H:2, 1:W:2])
+    return small[:200, :320]
+
+
+def truncated_svd(A, K):
+    U, S, VT = svd_jacobi(A)
+    
+    U_K = U[:, :K]
+    S_K = S[:K]
+    VT_K = VT[:K, :]
+    
+    A_hat = U_K @ np.diag(S_K) @ VT_K
+    
+    n_params = (A_hat.shape[0] *K) + K + (K * A_hat.shape[1])
+    
+    return (A_hat, n_params)
+
