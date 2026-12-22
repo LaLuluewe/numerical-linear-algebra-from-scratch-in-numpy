@@ -1077,3 +1077,27 @@ def truncated_svd(A, K):
     
     return (A_hat, n_params)
 
+# Step 22 - truncation_error
+import numpy as np
+
+
+def truncation_error(s, K):
+    
+    s = np.asarray(s)
+    
+    if K == len(s):
+        return (0.0, 0.0, 0.0)
+
+    dropped_part_vector = s[K:]
+    spectral = dropped_part_vector[0]
+    
+    frobenius = np.sqrt(np.sum(dropped_part_vector ** 2))
+    
+    printed = np.sum(dropped_part_vector)
+    
+    printed = float(printed)
+    frobenius = float(frobenius)
+    spectral = float(spectral)
+    
+    return (frobenius, spectral, printed)
+
