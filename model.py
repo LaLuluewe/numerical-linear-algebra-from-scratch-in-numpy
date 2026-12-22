@@ -634,3 +634,80 @@ def orthogonal_iteration(A, k, n_iter, seed=0):
     
     return (vals, vecs)
 
+# Step 15 - svd_via_eig
+import numpy as np
+import math
+
+def orthogonal_iteration(A, k, n_iter, seed=0):
+    
+    rng = np.random.default_rng(seed)
+    n = A.shape[0]
+    X = rng.standard_normal((n, k))
+    Q, R = householder_qr(X)
+    
+    for i in range(n_iter):
+        Q = A @ Q
+        Q, R = householder_qr(Q)
+        
+    lamba_cal = []
+    
+    for i in range(k):
+        u = Q[:, i]
+        cal = u.T @ A @ u
+        lamba_cal.append(cal)
+        
+    lamba_cal = np.array(lamba_cal)
+    idx  = np.argsort(np.abs(lamba_cal))[::-1]
+    
+    vals = lamba_cal[idx]
+    vecs = Q[:, idx]
+    
+    return (vals, vecs)
+
+
+
+def svd_via_eig(A, n_iter=500, seed=0):
+    m, n = A.shape
+    r = min(m, n)
+    
+    if m >= n:
+        solve = A.T @ A
+        vals, vecs = orthogonal_iteration(solve, n, n_iter, seed)
+        s = np.sqrt(np.maximum(0, vals))
+        
+        U = []
+        
+        for i in range(vecs.shape[1]):	
+            
+            if s[i] > 0:
+                u_i = A @ vecs[:, i] / s[i]
+                U.append(u_i)
+            else:
+                u_i = A @ vecs[:, i]
+                U.append(u_i)
+                
+        U = np.column_stack(U)
+        
+        return (U, s, vecs.T)
+        
+    else:
+        solve = A @ A.T
+        vals, vecs = orthogonal_iteration(solve, m, n_iter, seed)
+        s = np.sqrt(np.maximum(0, vals))
+        
+        V = []
+        
+        for i in range(vecs.shape[1]):
+            v_i = 0
+            
+            if s[i] > 0:
+                v_i = A.T @ vecs[:, i] / s[i]
+            else:
+                v_i = A.T @ vecs[:, i]
+                
+            V.append(v_i)
+        
+        V = np.column_stack(V)
+        
+        return (vecs, s, V.T)
+
