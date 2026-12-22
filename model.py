@@ -1008,3 +1008,46 @@ def condition_number(A):
         result = sigma_max / sigma_min
         return float( result)
 
+# Step 20 - least_squares_study
+def least_squares_study(degrees, n_points=50):
+    x = np.linspace(0.0, 1.0, n_points)
+    
+    results = []
+    
+    for degree in degrees:
+        A = np.vander(x, degree + 1, increasing=True)
+        
+        w = np.ones(degree + 1)
+        b = A @ w
+        
+        try:
+            w_hat = lstsq_normal(A, b)
+            err_norm = np.linalg.norm(w_hat - w) / np.linalg.norm(w)
+            
+        except ValueError:
+            err_norm = float("inf")
+            
+        try:
+            w_hat = lstsq_qr(A, b)
+            err_qr = np.linalg.norm(w_hat - w) / np.linalg.norm(w)
+            
+        except ValueError:
+            err_qr = float("inf")
+    
+        try:
+            w_hat = pinv_svd(A, 1e-15) @ b
+            err_pinv = np.linalg.norm(w_hat - w) / np.linalg.norm(w)
+            
+        except ValueError:
+            err_pinv = float("inf")
+            
+        results.append({
+            "degree": int(degree), 
+            "kappa": float(condition_number(A)),
+            "normal":float(err_norm),
+            "qr": float(err_qr),
+            "pinv": float(err_pinv)
+        })
+        
+    return results
+
