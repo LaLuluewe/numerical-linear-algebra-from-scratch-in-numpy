@@ -556,3 +556,81 @@ def top_k_deflation(A, k, n_iter, seed=0):
     
     return (vals, vecs)
 
+# Step 14 - orthogonal_iteration
+import numpy as np
+
+def householder_qr(A):
+    # TODO: one reflection per column applied to the working copy of A, Q built by applying
+    #       the reflections to np.eye(m, n) in reverse, then make the diagonal of R non-negative.
+
+    m, n = A.shape
+    
+    R = A.copy().astype(float)
+    Q_reflections = []
+    
+    for k in range(n):
+        x = R[k:, k]
+        
+        # Calculating the norm of x
+        norm_of_x = np.linalg.norm(x)
+        
+        if norm_of_x == 0:
+            Q_reflections.append(np.zeros_like(x))
+            continue
+        
+        # create the householder vector v
+        v = x.copy()
+        
+        v[0] += np.sign(x[0]) * norm_of_x
+        
+        R[k:, k:] -= 2 * np.outer(v, v @ R[k:, k:]) / np.dot(v, v)
+        
+        Q_reflections.append(v)
+        
+    Q = np.eye(m)
+    
+    for i in range(n - 1, -1, -1):
+        v = Q_reflections[i]
+        
+        if np.dot(v,v)!= 0:
+            Q[i:, :] -= 2 * np.outer(v, v @ Q[i:, :]) / np.dot(v, v)
+        
+    Q = Q[:, :n]
+    
+    for j in range(n):
+        if R[j, j] < 0:
+            Q[:, j] = Q[:, j] * -1
+            R[j, j:] = R[j, j:] * -1
+            
+    R = R[:n, :]
+    
+    return (Q, R)
+
+
+
+def orthogonal_iteration(A, k, n_iter, seed=0):
+    
+    rng = np.random.default_rng(seed)
+    n = A.shape[0]
+    X = rng.standard_normal((n, k))
+    Q, R = householder_qr(X)
+    
+    for i in range(n_iter):
+        Q = A @ Q
+        Q, R = householder_qr(Q)
+        
+    lamba_cal = []
+    
+    for i in range(k):
+        u = Q[:, i]
+        cal = u.T @ A @ u
+        lamba_cal.append(cal)
+        
+    lamba_cal = np.array(lamba_cal)
+    idx  = np.argsort(np.abs(lamba_cal))[::-1]
+    
+    vals = lamba_cal[idx]
+    vecs = Q[:, idx]
+    
+    return (vals, vecs)
+
