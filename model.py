@@ -1101,3 +1101,31 @@ def truncation_error(s, K):
     
     return (frobenius, spectral, printed)
 
+# Step 23 - spectrum_vs_shuffled
+import numpy as np
+
+
+def spectrum_vs_shuffled(img, seed=0):
+    
+    s_img = svd_jacobi(img)[1]
+    rng = np.random.default_rng(seed)
+    flat = img.flatten()
+    rng.shuffle(flat)
+    shuffled_img = flat.reshape(img.shape)
+    s_shuffled = svd_jacobi(shuffled_img)[1]
+    
+    return (s_img, s_shuffled)
+
+def rank_for_energy(s, frac):
+    
+    s = np.asarray(s)
+    
+    total_energy = np.sum(s**2)
+    target_energy = total_energy * frac 
+    running_sums = np.cumsum(s ** 2)
+    K = np.where(running_sums >= target_energy)[0][0]
+    K = int(K)
+    K = K + 1
+    
+    return K
+
