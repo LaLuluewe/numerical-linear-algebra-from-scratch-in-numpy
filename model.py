@@ -1154,3 +1154,16 @@ def partitioned_inverse(M, k):
     
     return (M_inv, S)
 
+# Step 25 - woodbury_solve
+import numpy as np
+
+
+def woodbury_solve(sigma_diag, X, b):
+    
+    x0 = b / sigma_diag[:, None] if b.ndim > 1 else b / sigma_diag
+    A = np.eye(X.shape[1]) + X.T @ (X / sigma_diag[:, None])
+    y = solve_chol(A, X.T @ x0)
+    x = x0 - (X / sigma_diag[:, None]) @ y
+    
+    return x
+
