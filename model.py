@@ -1186,3 +1186,23 @@ def rank_one_update(A_inv, logabsdet, u, v):
     
     return (new_inv, new_log)
 
+# Step 27 - whitening_matrices
+import numpy as np
+
+
+def whitening_matrices(X):
+    
+    mu = np.mean(X, axis=0)
+    Xc = X - mu
+    
+    N = Xc.shape[0]
+    
+    U, S, V = svd_jacobi(Xc / np.sqrt(N))
+    
+    D_inv_sqrt = np.diag(1.0 / S)
+    
+    W_pca = D_inv_sqrt @ V
+    W_zca = V.T @ D_inv_sqrt @ V
+    
+    return (W_pca, W_zca, mu)
+
