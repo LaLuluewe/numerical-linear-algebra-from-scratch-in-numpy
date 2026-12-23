@@ -1231,3 +1231,40 @@ def ridge_dual(X, Y, lam):
     
     return w
 
+# Step 30 - face_accuracy_vs_rank
+import numpy as np
+
+
+def face_accuracy_vs_rank(X_train, y_train, X_test, y_test, ranks, n_iter=150, seed=0):
+
+    mu = np.mean(X_train, axis=0)
+
+    X_train_c = X_train - mu
+    X_test_c = X_test - mu
+
+    M = X_train_c @ X_train_c.T
+    _, V = orthogonal_iteration(M, k=max(ranks)+10, n_iter=n_iter, seed=seed)
+    V = X_train_c.T @ V
+    V = V / np.linalg.norm(V, axis=0)
+
+    classes, positions = np.unique(y_train, return_inverse=True)
+    Y = np.eye(len(classes))[positions]
+    Y_mean = np.mean(Y, axis=0)
+    results = {}
+
+    for K in ranks:
+        V_k = V[:, :K]
+        train_proj = X_train_c @ V_k
+        test_proj = X_test_c @ V_k
+
+        W = lstsq_qr(train_proj, Y - Y_mean)
+
+        logits = test_proj @ W + Y_mean
+        preds = classes[np.argmax(logits, axis=1)]
+
+        acc = np.mean(preds == y_test)
+
+        results[K] = float(acc)
+
+    return results
+
