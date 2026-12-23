@@ -1219,3 +1219,15 @@ def least_norm(A, b):
     
     return x
 
+# Step 29 - ridge_dual
+import numpy as np
+
+
+def ridge_dual(X, Y, lam):
+    K = X @ X.T
+    K_reg = K + lam * np.eye(K.shape[0])
+    y = solve_chol(K_reg, Y)
+    w = X.T @ y
+    
+    return w
+
