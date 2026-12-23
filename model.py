@@ -1167,3 +1167,22 @@ def woodbury_solve(sigma_diag, X, b):
     
     return x
 
+# Step 26 - rank_one_update
+import numpy as np
+
+
+def rank_one_update(A_inv, logabsdet, u, v):
+
+    Ai_u = A_inv @ u 
+    vt_Ai = v @ A_inv 
+    d = 1 + v @ Ai_u
+    
+    if d == 0:
+        raise ValueError
+    
+    new_inv = A_inv - np.outer(Ai_u, vt_Ai) / d
+    
+    new_log = float(logabsdet + np.log(np.abs(d)))
+    
+    return (new_inv, new_log)
+
