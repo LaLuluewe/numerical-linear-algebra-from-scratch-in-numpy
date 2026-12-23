@@ -1206,3 +1206,16 @@ def whitening_matrices(X):
     
     return (W_pca, W_zca, mu)
 
+# Step 28 - least_norm
+import numpy as np
+
+
+def least_norm(A, b):
+    
+    M = A @ A.T
+    
+    y = solve_chol(M, b)
+    x = A.T @ y
+    
+    return x
+
